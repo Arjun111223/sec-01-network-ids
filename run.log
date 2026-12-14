@@ -1,0 +1,66 @@
+67,250 flows, 24 features
+  benign=59,878, port_scan=1,639, ddos=1,477, brute_force=1,260, c2_beacon=1,125, data_exfiltration=986, lateral_movement=885
+
+SUPERVISED DETECTOR (per attack class)
+                   precision    recall  f1-score   support
+
+           benign      0.982     0.997     0.989     17963
+      brute_force      0.970     0.860     0.912       378
+        c2_beacon      0.875     0.808     0.840       338
+data_exfiltration      0.924     0.784     0.848       296
+             ddos      0.972     0.876     0.922       443
+ lateral_movement      0.990     0.751     0.854       265
+        port_scan      0.985     0.907     0.944       492
+
+         accuracy                          0.980     20175
+        macro avg      0.957     0.854     0.901     20175
+     weighted avg      0.979     0.980     0.979     20175
+
+confusion matrix (rows = truth)
+                        benign brute_for c2_beacon data_exfi      ddos lateral_m port_scan
+benign                   17903         3        34        18         4         1         0
+brute_force                 50       325         1         0         0         0         2
+c2_beacon                   63         1       273         1         0         0         0
+data_exfiltration           58         2         1       232         3         0         0
+ddos                        49         1         2         0       388         1         2
+lateral_movement            56         3         1         0         3       199         3
+port_scan                   45         0         0         0         1         0       446
+
+ZERO-DAY TEST - exfiltration is removed from supervised training
+  supervised model calls 94.9% of unseen exfiltration flows benign - it cannot detect what it never saw
+
+AUTOENCODER trained on 41,915 benign flows in 10.5s  (MSE 3.3086 -> 0.0086)
+  threshold = P99 of benign error = 0.0688
+  novelty ROC-AUC (attack vs benign): 0.9152
+  benign false-positive rate: 0.97%
+  detection rate by class (no labels used):
+    brute_force           70.6%
+    c2_beacon             25.7%
+    data_exfiltration     41.6%
+    ddos                  76.1%
+    lateral_movement      60.4%
+    port_scan             80.7%
+
+  >> the autoencoder catches 41.6% of the zero-day exfiltration flows the supervised model missed
+
+ALERT TRIAGE QUEUE (top 12 by risk)
+  risk verdict              truth                sev        conf ATT&CK     tactic
+ 100.0 ddos                 ddos                 critical   1.00 T1498      Impact / Network Denial of Service
+ 100.0 ddos                 ddos                 critical   1.00 T1498      Impact / Network Denial of Service
+ 100.0 ddos                 ddos                 critical   1.00 T1498      Impact / Network Denial of Service
+ 100.0 ddos                 ddos                 critical   1.00 T1498      Impact / Network Denial of Service
+ 100.0 ddos                 ddos                 critical   1.00 T1498      Impact / Network Denial of Service
+ 100.0 ddos                 ddos                 critical   1.00 T1498      Impact / Network Denial of Service
+ 100.0 ddos                 ddos                 critical   1.00 T1498      Impact / Network Denial of Service
+ 100.0 ddos                 ddos                 critical   1.00 T1498      Impact / Network Denial of Service
+ 100.0 ddos                 ddos                 critical   1.00 T1498      Impact / Network Denial of Service
+ 100.0 ddos                 ddos                 critical   1.00 T1498      Impact / Network Denial of Service
+ 100.0 ddos                 ddos                 critical   1.00 T1498      Impact / Network Denial of Service
+ 100.0 ddos                 ddos                 critical   1.00 T1498      Impact / Network Denial of Service
+
+SOC WORKLOAD on 20,175 flows
+  alerts raised      : 2,126 (10.54% of traffic)
+  true positives     : 1,896 (89.2% alert precision)
+  attacks missed     : 316 of 2,212
+  per-flow inference : 179.591 ms
+EXIT 0
